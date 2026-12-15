@@ -17,5 +17,6 @@ helpers/
 
 # Build Artifacts & Temporary Files
 dist/
+DN2_patch_breeder_offline.html
 *.log
 *.tmp

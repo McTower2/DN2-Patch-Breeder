@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Bundles the modular DN2 Patch Breeder files from src/ into a single
-self-contained offline HTML file (dist/dn2-breeder-offline.html).
+self-contained offline HTML file (DN2_patch_breeder_offline.html).
 """
 
 import os
@@ -10,8 +10,7 @@ import re
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 SRC_DIR = os.path.join(ROOT_DIR, "src")
-DIST_DIR = os.path.join(ROOT_DIR, "dist")
-OUTPUT_FILE = os.path.join(DIST_DIR, "dn2-breeder-offline.html")
+OUTPUT_FILE = os.path.join(ROOT_DIR, "DN2_patch_breeder_offline.html")
 
 JS_FILES = [
     "dn2-map.js",
@@ -27,7 +26,6 @@ def read_file(name):
         return f.read()
 
 def build():
-    os.makedirs(DIST_DIR, exist_ok=True)
     html = read_file("index.html")
     css = read_file("style.css")
 

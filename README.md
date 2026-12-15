@@ -40,11 +40,12 @@ Use a desktop browser with **Web MIDI API** support over HTTPS or `localhost`:
   python3 -m http.server 8000
   ```
   Then open `http://localhost:8000/src/index.html` (or `http://localhost:8000/`).
+- **Offline Single-File Download:** [Click here to download the offline tool](https://github.com/mctower2/DN2-Patch-Breeder/releases/latest/download/DN2_patch_breeder_offline.html) (`DN2_patch_breeder_offline.html`, attached to the GitHub Release) and open it directly in a supported browser.
 - **Standalone Offline Build:**
   ```bash
   python3 scripts/build_offline.py
   ```
-  Generates `dist/dn2-breeder-offline.html`, which can be opened directly in a supported browser without a local server.
+  Generates `DN2_patch_breeder_offline.html` in the repository root, which can be opened directly in a supported browser without a local server.
 
 ---
 
