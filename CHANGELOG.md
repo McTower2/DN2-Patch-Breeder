@@ -55,3 +55,7 @@ All notable changes to **DN2 Patch Breeder** are documented in this file.
 - **Note & Chord Voicing Selector:** Popover supporting Root note, Octave (`C4` = MIDI 60 / Digitone II `C5`), and chord voicings (`Single`, `Octave`, `5th`, `Maj7`, `Min7`).
 - **Parameter Inspector & Locks:** Three collapsible parameter rows (`SYN`, `FLTR / AMP / FX`, `MOD`) with per-parameter padlocks and group lock toggles.
 - **Vector Distance Indicators:** Color-coded bottom bars on each of the 16 child tiles visualizing Filter, Amp, and FX deviation from the Parent patch.
+
+## Known Issues and future development
+- Some factory presets do not sound as their name suggest
+- some sounds require time and/or multiple click to reach a homogeneous sound

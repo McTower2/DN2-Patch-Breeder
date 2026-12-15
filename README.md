@@ -2,6 +2,8 @@
 
 ![DN2 Patch Breeder Interface](assets/screenshot.png)
 
+**Live App:** [mctower2.github.io/DN2-Patch-Breeder](https://mctower2.github.io/DN2-Patch-Breeder/src/index.html)
+
 A zero-dependency, unidirectional **Web MIDI** evolutionary synthesizer patch generator for **Elektron Digitone II**, inspired by Sean Luke's *Edisyn*.
 
 Instead of drowning you in menus, **DN2 Patch Breeder** focuses on fast, tactile sound exploration: mutate a parent patch into 16 playable variations, audition them instantly with zero-latency hold-to-play pads, steer evolution with perceptual X/Y pads, and breed your favorites together.
@@ -20,6 +22,8 @@ Instead of drowning you in menus, **DN2 Patch Breeder** focuses on fast, tactile
 ---
 
 ## Quick Start
+
+- **Offline Single-File Download:** [Click here to download the offline tool](https://github.com/mctower2/DN2-Patch-Breeder/releases/latest/download/DN2_patch_breeder_offline.html) (`DN2_patch_breeder_offline.html`, attached to the GitHub Release) and open it directly in a supported browser.
 
 ### 1. Browser Requirements
 Use a desktop browser with **Web MIDI API** support over HTTPS or `localhost`:
@@ -40,7 +44,7 @@ Use a desktop browser with **Web MIDI API** support over HTTPS or `localhost`:
   python3 -m http.server 8000
   ```
   Then open `http://localhost:8000/src/index.html` (or `http://localhost:8000/`).
-- **Offline Single-File Download:** [Click here to download the offline tool](https://github.com/mctower2/DN2-Patch-Breeder/releases/latest/download/DN2_patch_breeder_offline.html) (`DN2_patch_breeder_offline.html`, attached to the GitHub Release) and open it directly in a supported browser.
+
 - **Standalone Offline Build:**
   ```bash
   python3 scripts/build_offline.py
