@@ -3,116 +3,39 @@
 const STORAGE_KEY_PRESET_POOL = "dn2_evolver_preset_pool_v5";
 const LEGACY_V3_STORAGE_KEY = "dn2_evolver_preset_pool_v3";
 const LEGACY_V1_STORAGE_KEY = "dn2_evolver_archetypes_v1";
-
-const DEFAULT_FACTORY_PRESETS = [
-  {
-    id: "preset_neutral_fm_voice",
-    name: "Neutral FM Voice",
-    origin: "factory",
-    machine: "fm_tone",
-    xyTimbre: { x: 0.5, y: 0.5 },
-    xyEnv: { x: 0.5, y: 0.5 },
-    savedAt: "Factory",
-    values: {
-      cc_40: 1, cc_41: 3, cc_42: 7, cc_43: 0, cc_44: 52, cc_45: 14, cc_46: 24, cc_47: 68,
-      cc_16: 76, cc_17: 22, cc_18: 0, cc_20: 2, cc_21: 42, cc_22: 54, cc_23: 36, cc_24: 48,
-      cc_84: 4, cc_86: 44, cc_87: 84, cc_88: 34, cc_90: 108,
-      cc_81: 0, cc_78: 0, cc_29: 0, cc_30: 0, cc_31: 12
-    }
-  },
-  {
-    id: "preset_dark_techno_kick",
-    name: "Dark Techno Kick",
-    origin: "factory",
-    machine: "fm_drum",
-    filter: "lowpass_4",
-    xyTimbre: { x: 0.22, y: 0.78 },
-    xyEnv: { x: 0.15, y: 0.20 },
-    savedAt: "Factory",
-    values: {
-      cc_40: 52, cc_41: 42, cc_42: 96, cc_43: 0, cc_44: 10, cc_45: 20, cc_46: 48, cc_47: 34,
-      cc_48: 2, cc_49: 28, cc_50: 40, cc_51: 72, cc_57: 44, cc_59: 127,
-      cc_16: 44, cc_17: 36, cc_21: 26, cc_22: 0, cc_23: 18, cc_24: 92,
-      cc_84: 0, cc_86: 34, cc_87: 60, cc_88: 20, cc_90: 115,
-      cc_81: 42, cc_78: 12, cc_30: 0, cc_31: 8
-    }
-  },
-  {
-    id: "preset_fm_sub_grit_bass",
-    name: "FM Sub / Grit Bass",
-    origin: "factory",
-    machine: "fm_tone",
-    filter: "lowpass_4",
-    xyTimbre: { x: 0.28, y: 0.55 },
-    xyEnv: { x: 0.32, y: 0.25 },
-    savedAt: "Factory",
-    values: {
-      cc_40: 1, cc_41: 3, cc_42: 3, cc_44: 60, cc_45: 8, cc_46: 26, cc_47: 45,
-      cc_48: 0, cc_49: 38, cc_50: 70, cc_51: 84,
-      cc_16: 54, cc_17: 28, cc_21: 36, cc_22: 20, cc_23: 24, cc_24: 86,
-      cc_84: 1, cc_86: 42, cc_87: 90, cc_88: 24, cc_90: 112,
-      cc_81: 28, cc_78: 0, cc_30: 0, cc_31: 0
-    }
-  },
-  {
-    id: "preset_acid_squelch_lead",
-    name: "Acid Squelch Lead",
-    origin: "factory",
-    machine: "wavetone",
-    filter: "multi_mode",
-    xyTimbre: { x: 0.82, y: 0.85 },
-    xyEnv: { x: 0.35, y: 0.65 },
-    savedAt: "Factory",
-    values: {
-      cc_40: 64, cc_41: 48, cc_42: 88, cc_43: 110, cc_44: 76, cc_45: 64, cc_46: 74, cc_47: 70,
-      cc_50: 3, cc_55: 22,
-      cc_16: 88, cc_17: 92, cc_18: 0, cc_21: 30, cc_22: 18, cc_23: 22, cc_24: 104,
-      cc_84: 0, cc_86: 30, cc_87: 72, cc_88: 18, cc_90: 108,
-      cc_81: 54, cc_78: 18, cc_30: 28, cc_31: 16
-    }
-  },
-  {
-    id: "preset_lush_swarm_chord",
-    name: "Lush Swarm Chord",
-    origin: "factory",
-    machine: "swarmer",
-    filter: "multi_mode",
-    xyTimbre: { x: 0.72, y: 0.25 },
-    xyEnv: { x: 0.82, y: 0.78 },
-    savedAt: "Factory",
-    values: {
-      cc_40: 64, cc_41: 80, cc_42: 74, cc_43: 118, cc_44: 2, cc_45: 72, cc_46: 48, cc_47: 24,
-      cc_16: 84, cc_17: 18, cc_20: 28, cc_21: 68, cc_22: 86, cc_23: 74, cc_24: 74,
-      cc_84: 24, cc_86: 72, cc_87: 104, cc_88: 78, cc_90: 104,
-      cc_81: 8, cc_78: 0, cc_30: 38, cc_31: 52, cc_29: 40
-    }
-  },
-  {
-    id: "preset_metallic_perc",
-    name: "Metallic FM/Noise Perc",
-    origin: "factory",
-    machine: "wavetone",
-    filter: "comb_plus",
-    xyTimbre: { x: 0.78, y: 0.72 },
-    xyEnv: { x: 0.14, y: 0.45 },
-    savedAt: "Factory",
-    values: {
-      cc_40: 76, cc_41: 92, cc_42: 95, cc_43: 65, cc_44: 94, cc_45: 108, cc_46: 85, cc_47: 85,
-      cc_50: 1, cc_56: 0, cc_57: 10, cc_58: 22, cc_59: 110, cc_62: 1,
-      cc_16: 78, cc_17: 68, cc_21: 18, cc_22: 0, cc_23: 14, cc_24: 84,
-      cc_84: 0, cc_86: 18, cc_87: 40, cc_88: 12, cc_90: 105,
-      cc_79: 36, cc_30: 24, cc_31: 22
-    }
-  }
-];
+const FACTORY_PRESETS_URL = "./factory-presets.json";
 
 class PresetPoolStore {
   constructor() {
+    this.factoryPresets = Array.isArray(window.__EMBEDDED_FACTORY_PRESETS__)
+      ? window.__EMBEDDED_FACTORY_PRESETS__
+      : [];
     this.items = this._load();
   }
 
+  async init() {
+    if (Array.isArray(window.__EMBEDDED_FACTORY_PRESETS__)) {
+      this.factoryPresets = window.__EMBEDDED_FACTORY_PRESETS__;
+      this.items = this._load();
+      return this.items;
+    }
+
+    try {
+      const res = await fetch(FACTORY_PRESETS_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        this.factoryPresets = data;
+        this.items = this._load();
+      }
+    } catch (err) {
+      console.warn("Unable to load factory-presets.json:", err);
+    }
+    return this.items;
+  }
+
   _normalizeEntry(item, fallbackOrigin = "user") {
-    const isDefault = DEFAULT_FACTORY_PRESETS.some(d => d.id === item.id);
+    const isDefault = this.factoryPresets.some(d => d.id === item.id);
     const origin = item.origin === "factory" || isDefault ? "factory" : fallbackOrigin;
     return {
       id: item.id || ("preset_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
@@ -127,6 +50,29 @@ class PresetPoolStore {
     };
   }
 
+  _mergeWithFactory(storedItems) {
+    const factoryById = new Map(
+      this.factoryPresets.map(d => [
+        d.id,
+        this._normalizeEntry(d, "factory")
+      ])
+    );
+
+    const freshFactory = this.factoryPresets.map(d => ({
+      ...d,
+      origin: "factory",
+      xyTimbre: d.xyTimbre ? { ...d.xyTimbre } : { x: 0.5, y: 0.5 },
+      xyEnv: d.xyEnv ? { ...d.xyEnv } : { x: 0.5, y: 0.5 },
+      values: { ...(d.values || {}) }
+    }));
+
+    const userPresets = (storedItems || [])
+      .filter(x => x && x.origin !== "factory" && !factoryById.has(x.id))
+      .map(x => this._normalizeEntry(x, "user"));
+
+    return [...freshFactory, ...userPresets];
+  }
+
   _load() {
     try {
       for (const key of [STORAGE_KEY_PRESET_POOL, LEGACY_V3_STORAGE_KEY, LEGACY_V1_STORAGE_KEY]) {
@@ -134,12 +80,7 @@ class PresetPoolStore {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            const normalized = parsed.map(x => this._normalizeEntry(x, "user"));
-            const existingIds = new Set(normalized.map(x => x.id));
-            const missingDefaults = DEFAULT_FACTORY_PRESETS
-              .filter(d => !existingIds.has(d.id))
-              .map(d => ({ ...d, xyTimbre: { ...d.xyTimbre }, xyEnv: { ...d.xyEnv }, values: { ...d.values } }));
-            const merged = missingDefaults.length > 0 ? [...missingDefaults, ...normalized] : normalized;
+            const merged = this._mergeWithFactory(parsed);
             this._saveItems(merged);
             return merged;
           }
@@ -148,7 +89,7 @@ class PresetPoolStore {
     } catch {
       // Fallback to factory defaults
     }
-    const initial = DEFAULT_FACTORY_PRESETS.map(d => ({ ...d, values: { ...d.values } }));
+    const initial = this._mergeWithFactory([]);
     this._saveItems(initial);
     return initial;
   }

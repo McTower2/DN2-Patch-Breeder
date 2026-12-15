@@ -1681,6 +1681,8 @@ function bindEvents() {
 }
 
 (async function initApp() {
+  await poolStore.init();
+
   populateNoteSelector();
   populateSelectors();
   updateLockMachineUI();

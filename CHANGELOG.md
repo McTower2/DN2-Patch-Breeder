@@ -57,5 +57,4 @@ All notable changes to **DN2 Patch Breeder** are documented in this file.
 - **Vector Distance Indicators:** Color-coded bottom bars on each of the 16 child tiles visualizing Filter, Amp, and FX deviation from the Parent patch.
 
 ## Known Issues and future development
-- Some factory presets do not sound as their name suggest
 - some sounds require time and/or multiple click to reach a homogeneous sound

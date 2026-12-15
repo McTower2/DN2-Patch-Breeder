@@ -4,12 +4,14 @@ Bundles the modular DN2 Patch Breeder files from src/ into a single
 self-contained offline HTML file (DN2_patch_breeder_offline.html).
 """
 
+import json
 import os
 import re
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 SRC_DIR = os.path.join(ROOT_DIR, "src")
+FACTORY_PRESETS_FILE = os.path.join(SRC_DIR, "factory-presets.json")
 OUTPUT_FILE = os.path.join(ROOT_DIR, "DN2_patch_breeder_offline.html")
 
 JS_FILES = [
@@ -48,10 +50,18 @@ def build():
     )
     html = html.replace("</body>", f"<script>\n{bundled_js}\n</script>\n</body>", 1)
 
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        f.write(html)
+    with open(FACTORY_PRESETS_FILE, "r", encoding="utf-8") as f:
+        factory_presets_data = json.load(f)
 
-    print(f"Built offline bundle: {OUTPUT_FILE} ({os.path.getsize(OUTPUT_FILE):,} bytes)")
+    embedded_factory_js = (
+        f"window.__EMBEDDED_FACTORY_PRESETS__ = {json.dumps(factory_presets_data, ensure_ascii=False)};"
+    )
+
+    bundled_js = "\n\n".join(
+        [embedded_factory_js]
+        + [f"// === {js_file} ===\n{read_file(js_file)}" for js_file in JS_FILES]
+    )
+    html = html.replace("</body>", f"<script>\n{bundled_js}\n</script>\n</body>", 1)
 
 if __name__ == "__main__":
     build()
