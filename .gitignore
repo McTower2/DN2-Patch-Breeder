@@ -1,0 +1,21 @@
+# OS & System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
+
+# Editor & IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local AI / Vibecoding & Development Helpers
+INSTRUCTIONS.md
+helpers/
+
+# Build Artifacts & Temporary Files
+dist/
+*.log
+*.tmp

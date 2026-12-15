@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DN2 Patch Breeder — Elektron Digitone II</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">DN2 · Patch Breeder</span>
+      <div class="field-group topbar-machine-group">
+        <label for="machineSelect">MACHINE</label>
+        <select id="machineSelect" title="Select Synth Machine (or Custom CC for custom firmwares)"></select>
+        <button id="initPatchBtn" type="button" title="Reset all parameters to their default values while keeping the current Synth Machine">Init</button>
+        <button id="lockMachineBtn" class="machine-lock-btn" type="button" aria-pressed="false" title="Lock active Machine so Randomize All or Preset Load cannot change it">
+          <span id="lockMachineIcon">🔓</span>
+          <span>Lock Machine</span>
+        </button>
+      </div>
+      <button id="openPoolBtn" type="button" title="Open Preset Pool">Preset Pool</button>
+      <button id="savePresetBtn" type="button" title="Save active patch to browser Preset Pool">Save</button>
+      
+      <!-- Hold preview button (event-driven noteOn while held, noteOff on release) -->
+      <button id="previewGateBtn" class="gate-btn" type="button" title="Hold down to sustain note(s); release to stop">
+        Preview
+      </button>
+      <!-- Note / Chord selector popover trigger (Default C4 = MIDI 60, Digitone default C5) -->
+      <div class="note-selector-wrap">
+        <button id="noteSelectorBtn" class="note-trigger-btn" type="button" title="Choose preview note(s) — C4 (MIDI 60) matches Digitone default C5">
+          <span id="noteSelectorLabel">C4</span>
+          <span class="caret">▾</span>
+        </button>
+        <div id="noteSelectorPopover" class="note-popover hidden" role="dialog" aria-label="Note & Chord Selector">
+          <div class="popover-title">Preview Note / Chord (C4 = DN2 C5)</div>
+          <div class="note-row">
+            <label for="rootNoteSelect">Root</label>
+            <select id="rootNoteSelect"></select>
+            <label for="octaveSelect">Oct</label>
+            <select id="octaveSelect"></select>
+          </div>
+          <div class="chord-presets-label">Voicing</div>
+          <div id="voicingPresets" class="voicing-grid">
+            <button type="button" class="voicing-btn active" data-voicing="single">Single</button>
+            <button type="button" class="voicing-btn" data-voicing="octave">Octave</button>
+            <button type="button" class="voicing-btn" data-voicing="fifth">5th</button>
+            <button type="button" class="voicing-btn" data-voicing="maj7">Maj7</button>
+            <button type="button" class="voicing-btn" data-voicing="min7">Min7</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="midi-controls">
+      <div id="midiStatus" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="midiStatusText">Initializing MIDI...</span>
+      </div>
+
+      <select id="midiOutSelect" title="MIDI Output Port"></select>
+
+      <div class="field-group">
+        <label for="midiChInput">CH</label>
+        <input id="midiChInput" type="number" min="1" max="16" value="10" title="Default 10 = Digitone II Auto Channel" />
+      </div>
+
+      <button id="helpToggleBtn" class="help-btn" type="button" title="Quick Guide">?</button>
+    </div>
+  </header>
+
+  <div id="helpPopover" class="help-popover hidden">
+    <div>
+      Load presets from the <strong>Preset Pool</strong> and click <strong>Generate</strong> to create Patch variations, 
+      then choose your favorite sounds from the <strong>grid</strong> and mix them together to create a new <strong>PARENT PATCH</strong>. 
+      <br>Keep generating until you find the perfect sound, then save it on your <strong>Digitone 2</strong> as a preset for future use.
+      <br><strong>Warning:</strong> you must activate "MIDI Port -> Receive notes AND cc/nrpn" on your Digitone 2 for this tool to work properly.
+    </div>
+    <button id="closeHelpBtn" type="button">OK</button>
+  </div>
+
+  <main class="container">
+    <!-- Main Widescreen Workspace -->
+    <div class="workspace-grid">
+      <!-- LEFT: Parent Anchor + 16 Children + Preview Next Parent + Evolution Controls -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Evolution Grid · Generate Random Patch Variations and Breed Them Together</h2>
+          <div class="header-actions">
+            <label class="toggle-label compact-toggle" title="When ON, holding a tile sustains note(s) until released; turn OFF while Digitone sequences">
+              <input id="triggerOnSelectCb" type="checkbox" checked />
+              <span>Play on Click</span>
+            </label>
+            <span id="selectedChildrenBadge" class="status-pill">Selected: 0</span>
+            <button id="undoGenBtn" type="button" title="Undo last parent/generation/machine change (up to 10 steps)" disabled>Undo</button>
+            <button id="redoGenBtn" type="button" title="Redo last undone change (up to 10 steps)" disabled>Redo</button>
+          </div>
+          <button id="randomizeAllBtn" type="button" title="Randomize all unlocked parameters across their full valid range">Randomize All</button>
+        </div>
+
+        <!-- Parent Patch Anchor Bar -->
+        <div id="parentAnchorBar" class="seed-anchor-bar" title="Hold to select &amp; audition Parent Patch (right-click or click + to include Parent in breeding)">
+          <div class="seed-anchor-info">
+            <span class="seed-tag">PARENT PATCH</span>
+            <span id="parentSummaryText">Loaded from Preset</span>
+          </div>
+          <button id="parentSelectBtn" type="button" class="parent-badge parent-anchor-badge" title="Include Parent Patch in next generation breeding">+</button>
+        </div>
+
+        <!-- 4x4 Children Tiles (1 - 16) -->
+        <div id="patchGrid" class="grid-4x4"></div>
+
+        <!-- Hold preview for what becomes the next parent -->
+        <div class="next-parent-row">
+          <button id="previewNextParentBtn" class="cyan-btn next-parent-hold-btn" type="button" title="Hold down to audition the next parent (current parent if 0 selected, selected child if 1 selected, equal linear blend if 2+ selected); release to stop">
+            Preview Next Parent
+          </button>
+        </div>
+
+        <div class="evo-bar">
+          <div class="slider-box">
+            <label for="mutationSlider">MUTATION</label>
+            <input id="mutationSlider" type="range" min="0" max="100" value="45" />
+            <span id="mutationVal">45%</span>
+          </div>
+
+          <div class="header-actions evo-generate-wrap">
+            <button id="generateBtn" class="primary generate-wide-btn" type="button" title="Generate 16 children: 0 selected keeps parent; 1 selected promotes child; 2+ selected blends equally into new parent">Generate</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: X/Y Directional Pads + Locks -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Directional Bias: Shape Your Sound Evolution</h2>
+          <div class="header-actions">
+            <button id="resetXyBtn" type="button">Center Pads</button>
+          </div>
+        </div>
+
+        <div class="xy-row">
+          <!-- Pad 1: Timbre -->
+          <div id="xyTimbrePad" class="xy-pad">
+            <div class="xy-crosshair-h"></div>
+            <div class="xy-crosshair-v"></div>
+            <div class="xy-center-title">
+              <span>TIMBRE</span>
+              <span id="xyTimbreReadout" class="xy-center-sub">50% · 50%</span>
+            </div>
+            <span class="xy-edge top">Hard / Dirty</span>
+            <span class="xy-edge bottom">Clean / Soft</span>
+            <span class="xy-edge left">Dark</span>
+            <span class="xy-edge right">Bright</span>
+            <div id="xyTimbrePuck" class="xy-puck" style="left:50%; top:50%;"></div>
+          </div>
+
+          <!-- Pad 2: TIME -->
+          <div id="xyEnvPad" class="xy-pad">
+            <div class="xy-crosshair-h"></div>
+            <div class="xy-crosshair-v"></div>
+            <div class="xy-center-title">
+              <span>TIME</span>
+              <span id="xyEnvReadout" class="xy-center-sub">50% · 50%</span>
+            </div>
+            <span class="xy-edge top">Evolving</span>
+            <span class="xy-edge bottom">Static</span>
+            <span class="xy-edge left">Short / Perc</span>
+            <span class="xy-edge right">Long / Pad</span>
+            <div id="xyEnvPuck" class="xy-puck" style="left:50%; top:50%;"></div>
+          </div>
+        </div>
+
+        <div class="panel-header">
+          <h2 class="panel-title">Lock Parameters Randomization</h2>
+        </div>
+        <div id="groupLocksContainer" class="locks-row"></div>
+      </section>
+    </div>
+
+    <!-- Collapsible 3-Row Parameter Inspector + MIDI Activity Log -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="inspector-title-group">
+          <h2 class="panel-title">full Parameters list &amp; individual Locks</h2>
+          <span id="activeSlotBadge" class="active-slot-pill">Parent Patch</span>
+        </div>
+        <div class="header-actions">
+          <button id="resendPatchBtn" class="cyan-btn" type="button" title="Re-send the currently active patch to Digitone II">
+            Resend <span id="resendTargetLabel">Parent Patch</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="inspectorContainer" class="inspector-rows">
+        <!-- Row 1: 3-column span SYN with internal 2-column scrollable slider layout -->
+        <div class="inspector-row-3">
+          <div class="inspector-card span-3">
+            <button id="toggleSynRowBtn" class="collapse-row-btn" type="button" aria-expanded="false">
+              <span id="synSectionTitle">SYN</span>
+              <span id="synChevron" class="chevron">▸</span>
+            </button>
+            <div id="synSectionBody" class="collapse-body hidden">
+              <div id="customCcEditorBar" class="custom-cc-bar hidden">
+                <div class="custom-cc-header">
+                  <span>Custom CC Assignments</span>
+                  <button id="resetCustomCcBtn" type="button">Reset Default CCs</button>
+                </div>
+                <div id="customCcSlotsGrid" class="custom-cc-slots-grid"></div>
+              </div>
+              <div id="synTwoColBody" class="syn-two-col-scroll"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: FLTR, AMP, FX (collapsed by default; clicking any toggle opens the entire row together) -->
+        <div class="inspector-row-3">
+          <div class="inspector-card">
+            <button type="button" class="collapse-row-btn row2-toggle" data-row2-toggle aria-expanded="false">
+              <span id="fltrSectionTitle">FLTR</span>
+              <span class="chevron row2-chevron">▸</span>
+            </button>
+            <div id="colFltrBody" class="collapse-body scrollable-col hidden"></div>
+          </div>
+
+          <div class="inspector-card">
+            <button type="button" class="collapse-row-btn row2-toggle" data-row2-toggle aria-expanded="false">
+              <span>AMP</span>
+              <span class="chevron row2-chevron">▸</span>
+            </button>
+            <div id="colAmpBody" class="collapse-body scrollable-col hidden"></div>
+          </div>
+
+          <div class="inspector-card">
+            <button type="button" class="collapse-row-btn row2-toggle" data-row2-toggle aria-expanded="false">
+              <span>FX</span>
+              <span class="chevron row2-chevron">▸</span>
+            </button>
+            <div id="colFxBody" class="collapse-body scrollable-col hidden"></div>
+          </div>
+        </div>
+
+        <!-- Row 3: MOD with 3 columns (LFO1, LFO2, LFO3), each with all 8 parameters -->
+        <div class="inspector-row-3">
+          <div class="inspector-card span-3">
+            <button id="toggleModRowBtn" class="collapse-row-btn" type="button" aria-expanded="false">
+              <span>MOD</span>
+              <span id="modChevron" class="chevron">▸</span>
+            </button>
+            <div id="modSectionBody" class="collapse-body hidden">
+              <div class="mod-lfo-grid">
+                <div class="lfo-subcol">
+                  <div class="lfo-subcol-header">LFO1</div>
+                  <div id="colLfo1Body" class="lfo-subcol-body"></div>
+                </div>
+                <div class="lfo-subcol">
+                  <div class="lfo-subcol-header">LFO2</div>
+                  <div id="colLfo2Body" class="lfo-subcol-body"></div>
+                </div>
+                <div class="lfo-subcol">
+                  <div class="lfo-subcol-header">LFO3</div>
+                  <div id="colLfo3Body" class="lfo-subcol-body"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="midiLog" class="log-box">Ready. Connected on MIDI Ch 10 (Auto Channel). Hold any tile to play.</div>
+    </section>
+  </main>
+
+  <!-- Non-Blocking Save Toast Banner -->
+  <div id="saveToastBanner" class="save-toast hidden" role="status" aria-live="polite">
+    <div class="save-toast-main">
+      <span id="saveToastText" class="save-toast-text"></span>
+      <div id="saveToastRenameRow" class="save-toast-rename-row hidden">
+        <input id="saveToastRenameInput" type="text" aria-label="Preset name" />
+        <button id="saveToastRenameApplyBtn" class="primary" type="button">Apply</button>
+        <button id="saveToastRenameCancelBtn" type="button">Cancel</button>
+      </div>
+    </div>
+    <div id="saveToastActions" class="save-toast-actions">
+      <button id="saveToastShowBtn" class="cyan-btn" type="button">Show</button>
+      <button id="saveToastRenameBtn" type="button">Rename</button>
+      <button id="saveToastDownloadBtn" type="button">Download</button>
+      <button id="saveToastDeleteBtn" class="danger-btn" type="button">Delete</button>
+      <button id="saveToastCloseBtn" class="ghost-close-btn" type="button" title="Dismiss">✕</button>
+    </div>
+  </div>
+
+  <!-- Preset Pool Modal -->
+  <div id="presetPoolBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="presetPoolTitle">
+    <div class="modal-card pool-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="presetPoolTitle">Preset Pool</h3>
+          <span id="poolCountCaption" class="pool-caption"></span>
+        </div>
+        <div class="header-actions">
+          <button id="toggleUserBankSelectBtn" type="button" title="Select user presets to download as a .zip bank">Download User Bank</button>
+          <button id="downloadSelectedBankBtn" class="primary hidden" type="button" title="Download checked user presets as a .zip archive">Download ZIP (0)</button>
+          <button id="cancelUserBankSelectBtn" class="hidden" type="button">Cancel</button>
+          <button id="loadFilesBtn" class="cyan-btn" type="button" title="Load one or more .json or .zip preset files from disk">Load File(s)</button>
+          <input id="loadPresetFilesInput" type="file" accept=".json,.zip,application/json,application/zip" multiple style="display:none" />
+          <button id="closePoolBtn" class="ghost-close-btn" type="button">✕</button>
+        </div>
+      </div>
+
+      <div class="pool-toolbar">
+        <input id="poolSearchInput" type="text" placeholder="Filter presets by name or machine..." />
+      </div>
+
+      <div id="downloadChoiceBar" class="download-choice-bar hidden">
+        <span id="downloadChoiceText"></span>
+        <div class="header-actions">
+          <button id="dlSinglePresetBtn" class="cyan-btn" type="button">This Preset (.json)</button>
+          <button id="dlAllUserPresetsBtn" class="primary" type="button">All My Presets (.json)</button>
+          <button id="cancelDownloadChoiceBtn" type="button">Cancel</button>
+        </div>
+      </div>
+
+      <div id="presetPoolList" class="preset-pool-list"></div>
+    </div>
+  </div>
+
+  <script src="dn2-map.js"></script>
+  <script src="midi-engine.js"></script>
+  <script src="presets.js"></script>
+  <script src="genetics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
