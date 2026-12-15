@@ -45,11 +45,6 @@ def build():
             html,
         )
 
-    bundled_js = "\n\n".join(
-        f"// === {js_file} ===\n{read_file(js_file)}" for js_file in JS_FILES
-    )
-    html = html.replace("</body>", f"<script>\n{bundled_js}\n</script>\n</body>", 1)
-
     with open(FACTORY_PRESETS_FILE, "r", encoding="utf-8") as f:
         factory_presets_data = json.load(f)
 
@@ -62,6 +57,11 @@ def build():
         + [f"// === {js_file} ===\n{read_file(js_file)}" for js_file in JS_FILES]
     )
     html = html.replace("</body>", f"<script>\n{bundled_js}\n</script>\n</body>", 1)
+
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        f.write(html)
+
+    print(f"Generated: {OUTPUT_FILE}")
 
 if __name__ == "__main__":
     build()
