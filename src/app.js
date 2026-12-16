@@ -1,4 +1,4 @@
-// Main UI Controller for DN2 Patch Evolver (v7)
+// Main UI Controller for DN2 Patch Breeder (v7)
 
 const midi = new MidiEngine();
 const poolStore = new PresetPoolStore();
@@ -74,6 +74,23 @@ function logMsg(msg) {
   if (!box) return;
   const time = new Date().toLocaleTimeString("en-GB", { hour12: false });
   box.innerHTML = `<div>[${time}] ${msg}</div>` + box.innerHTML;
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  const isSecureContext =
+    window.location.protocol === "https:" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+  if (!isSecureContext) return;
+
+  navigator.serviceWorker.register("./sw.js", { scope: "./" })
+    .then(() => {
+      logMsg("PWA Service Worker registered (static assets cached).");
+    })
+    .catch((err) => {
+      console.warn("Service Worker registration failed:", err);
+    });
 }
 
 function getSelectedNotes() {
@@ -309,7 +326,6 @@ function getSelectedCandidatePatches(defs) {
   return candidates;
 }
 
-// Computes what becomes (or previews as) the next parent based on selected Parent + Children
 function computeNextParentPatch() {
   const defs = currentParamDefs();
   const candidates = getSelectedCandidatePatches(defs);
@@ -511,16 +527,6 @@ function stripMachinePrefix(name, machineLabel) {
   const candidates = [machineLabel, "FM Tone", "FM Drum", "Wavetone", "Swarmer", "Generic"].filter(Boolean);
   for (const prefix of candidates) {
     const re = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\$&")}\s*\d*\s*:\s*`, "i");
-    clean = clean.replace(re, "");
-  }
-  return clean.trim() || name;
-}
-
-function stripFilterPrefix(name, filterLabel) {
-  let clean = String(name || "").trim();
-  const candidates = [filterLabel, "Multi-Mode", "Lowpass 4", "Legacy LP/HP", "Comb-", "Comb+", "Equalizer", "Filter", "Generic"].filter(Boolean);
-  for (const prefix of candidates) {
-    const re = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\$&")}\s*:\s*`, "i");
     clean = clean.replace(re, "");
   }
   return clean.trim() || name;
@@ -1723,4 +1729,5 @@ function bindEvents() {
 
   // Silent boot: initialize Web MIDI ports without transmitting patch or note MIDI until user triggers sound
   await midi.init();
+  registerServiceWorker();
 })();

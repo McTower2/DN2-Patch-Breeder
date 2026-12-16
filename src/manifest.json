@@ -1,0 +1,19 @@
+{
+  "name": "DN2 Patch Breeder",
+  "short_name": "DN2 Breeder",
+  "description": "Web MIDI evolutionary synthesizer patch generator for Elektron Digitone II",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d0f13",
+  "theme_color": "#14171f",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2314171f'/%3E%3Crect x='24' y='24' width='464' height='464' rx='76' fill='none' stroke='%23ff6a1a' stroke-width='12'/%3E%3Ctext x='256' y='235' text-anchor='middle' font-family='monospace' font-size='116' font-weight='700' fill='%23ff6a1a'%3EDN2%3C/text%3E%3Ctext x='256' y='345' text-anchor='middle' font-family='sans-serif' font-size='58' font-weight='700' fill='%23eef1f6'%3EBREEDER%3C/text%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

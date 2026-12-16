@@ -22,14 +22,30 @@ JS_FILES = [
     "app.js",
 ]
 
+OFFLINE_SW_GUARD_JS = """
+if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+  navigator.serviceWorker.getRegistrations().then((regs) => {
+    regs.forEach((reg) => reg.unregister());
+  }).catch(() => {});
+}
+""".strip()
+
+
 def read_file(name):
     path = os.path.join(SRC_DIR, name)
     with open(path, "r", encoding="utf-8") as f:
         return f.read()
 
+
 def build():
     html = read_file("index.html")
     css = read_file("style.css")
+
+    html = re.sub(
+        r'<link\s+rel="manifest"\s+href="manifest\.json"\s*/?>\s*',
+        "",
+        html,
+    )
 
     html = re.sub(
         r'<link\s+rel="stylesheet"\s+href="style\.css"\s*/?>',
@@ -55,6 +71,7 @@ def build():
     bundled_js = "\n\n".join(
         [embedded_factory_js]
         + [f"// === {js_file} ===\n{read_file(js_file)}" for js_file in JS_FILES]
+        + [f"// === Offline SW Guard ===\n{OFFLINE_SW_GUARD_JS}"]
     )
     html = html.replace("</body>", f"<script>\n{bundled_js}\n</script>\n</body>", 1)
 
@@ -62,6 +79,7 @@ def build():
         f.write(html)
 
     print(f"Generated: {OUTPUT_FILE}")
+
 
 if __name__ == "__main__":
     build()
