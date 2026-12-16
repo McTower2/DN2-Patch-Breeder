@@ -194,19 +194,39 @@ class MidiEngine {
     this._sendRaw([0x80 | this._chByte(), n, 0]);
   }
 
-  gateOnNotes(notes, velocity = 105) {
+  gateOnNotes(notes, velocity = 100, delayMs = 50) {
+    if (this._pendingGateTimer) {
+      clearTimeout(this._pendingGateTimer);
+      this._pendingGateTimer = null;
+    }
     if (this.activeGateNotes.size > 0) {
       this.releaseAllGateNotes();
     }
-    const list = Array.isArray(notes) ? notes : [notes];
-    for (const rawNote of list) {
-      const n = Math.max(0, Math.min(127, Math.round(rawNote)));
-      this.activeGateNotes.add(n);
-      this.noteOn(n, velocity);
+
+    const list = (Array.isArray(notes) ? notes : [notes]).map((rawNote) =>
+      Math.max(0, Math.min(127, Math.round(rawNote)))
+    );
+
+    const triggerNow = () => {
+      this._pendingGateTimer = null;
+      for (const n of list) {
+        this.activeGateNotes.add(n);
+        this.noteOn(n, velocity);
+      }
+    };
+
+    if (delayMs > 0) {
+      this._pendingGateTimer = setTimeout(triggerNow, delayMs);
+    } else {
+      triggerNow();
     }
   }
 
   releaseAllGateNotes() {
+    if (this._pendingGateTimer) {
+      clearTimeout(this._pendingGateTimer);
+      this._pendingGateTimer = null;
+    }
     if (this.activeGateNotes.size === 0) return [];
     const released = Array.from(this.activeGateNotes);
     this.activeGateNotes.clear();
