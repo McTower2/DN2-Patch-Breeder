@@ -1,6 +1,6 @@
 # Development guide
 
-[Italian recipes](DEVELOPMENT.it.md) · [Architecture](ARCHITECTURE.md)
+[Architecture](ARCHITECTURE.md)
 
 Run these from the project root using Python 3, Node 18+ and Edge or another Chromium executable.
 

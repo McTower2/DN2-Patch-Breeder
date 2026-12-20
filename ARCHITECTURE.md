@@ -1,6 +1,6 @@
 # Architecture · 1.1.0
 
-[Italiano](ARCHITECTURE.it.md) · [Change guide](DEVELOPMENT.md)
+[Change guide](DEVELOPMENT.md)
 
 The browser loads classic scripts in document order. The offline builder concatenates the same sources and embeds factory JSON. Scripts share a lexical environment. The asynchronous bootstrap in app.js must run last.
 
