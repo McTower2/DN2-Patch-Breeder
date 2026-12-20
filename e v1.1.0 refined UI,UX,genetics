@@ -1,0 +1,19 @@
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'LICENSE', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/dn2-map.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/manifest.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/presets.js', LF will be replaced by CRLF the next time Git touches it
+ .gitignore               |   1 [32m+[m
+ CHANGELOG.md             |  12 [32m+[m[31m-[m
+ DOCUMENTATION.md         |  65 [32m++[m[31m----[m
+ README.md                | 104 [32m+[m[31m--------[m
+ assets/screenshot.png    | Bin [31m464792[m -> [32m423757[m bytes
+ scripts/build_offline.py |   9 [32m+[m[31m-[m
+ src/app.js               |  87 [32m+++++[m[31m---[m
+ src/genetics.js          | 544 [32m+++++++[m[31m----------------------------------------[m
+ src/index.html           |  74 [32m+++++[m[31m--[m
+ src/midi-engine.js       |   2 [32m+[m[31m-[m
+ src/style.css            | 182 [32m++++++++++++++++[m
+ src/sw.js                |   6 [32m+[m[31m-[m
+ 12 files changed, 420 insertions(+), 666 deletions(-)
