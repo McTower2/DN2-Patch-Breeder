@@ -10,9 +10,9 @@ const DN2Profile = {
     const family=group==='lfo'?'LFO'+getLfoNumber(p):group;
     return {discrete,neutral,family,
       pitch:/tune|ratio|octave|lin offset|key tracking/.test(n),
-      envelope:/attack|hold|decay|sustain|release|env\./.test(n),
-      rhythm:/speed|multiplier|trig|delay time|sweep time/.test(n),
-      timbre:group==='synth'||group==='filter'};
+      ADSRs:/attack|hold|decay|sustain|release|env\./.test(n),
+      Rhythm:/speed|multiplier|trig|delay time|sweep time/.test(n),
+      Timbre:group==='synth'||group==='filter'};
   },
   target(p, shape, t, e, length) {
     const n=p.name.toLowerCase(), x=t.x*2-1, y=t.y*2-1, z=e.y*2-1;

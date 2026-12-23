@@ -189,7 +189,7 @@ function generateCloud16(parent, defs, options={}) {
     for(const [p,meta,locked] of params){
       if(locked) continue;
       const v=parent[p.id]??p.default??0, span=p.ccMax-p.ccMin;
-      const scale=row===0?.32:row===1?(meta.timbre?1:.3):row===2?(meta.envelope||meta.discrete?1.3:.55):row===3?1.6:1;
+      const scale=row===0?.32:row===1?(meta.Timbre?1:.3):row===2?(meta.ADSRs||meta.discrete?1.3:.55):row===3?1.6:1;
       const amount=limit(m*scale), noise=amount*spread;
       if(meta.discrete){
         const rate=/destination/i.test(p.name)?.12:.53;

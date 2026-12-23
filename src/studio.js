@@ -337,17 +337,17 @@ function initStudio(){
 
 
   const roleMeta = {
-    envelope: {
+    ADSRs: {
       label: 'ADSRs',
       title: 'Locks ADSR and Env Depth for both Amp and Filter'
     },
-    rhythm: {
+    Rhythm: {
       label: 'Rhythm',
       title: 'Locks rhythmic parameters like LFOs speed (and synth sweep times where present)'
     },
-    timbre: {
+    Timbre: {
       label: 'Timbre',
-      title: "Locks SYN and FLTR parameters"
+      title: 'Locks SYN and FLTR parameters'
     }
   };
 
